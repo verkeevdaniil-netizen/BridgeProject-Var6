@@ -1,0 +1,1202 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МостПроект — учебная система инженера-проектировщика мостовых переходов</title>
+<style>
+  :root{
+    --bg:#eef2f8;
+    --card:#ffffff;
+    --ink:#15233b;
+    --muted:#61708a;
+    --line:#d9e2ef;
+    --accent:#2563eb;
+    --accent-dark:#1b4fd1;
+    --accent-soft:#e7effd;
+    --danger:#c0392b;
+    --danger-soft:#fdecea;
+    --ok:#1d7a4b;
+    --ok-soft:#e6f5ec;
+    --warn-bg:#fff6e5;
+    --warn-line:#f0c36b;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,32,58,.06), 0 8px 24px rgba(16,32,58,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{margin:0;font-weight:700;letter-spacing:.01em}
+  h2{font-size:18px}
+  h3{font-size:14.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+
+  /* ---------- Шапка ---------- */
+  .topbar{background:linear-gradient(180deg,#ffffff,#f7fafe);border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:1240px;margin:0 auto;padding:16px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{
+    width:46px;height:46px;border-radius:12px;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px;
+    letter-spacing:.5px;box-shadow:0 6px 16px rgba(37,99,235,.28);flex:0 0 auto;
+  }
+  .brand-text h1{font-size:20px;letter-spacing:.14em}
+  .subtitle{margin:2px 0 0;color:var(--muted);font-size:13px}
+
+  /* ---------- Предупреждение ---------- */
+  .warning{max-width:1240px;margin:14px auto 0;padding:0 18px}
+  .warning-inner{
+    background:var(--warn-bg);border:1px solid var(--warn-line);color:#7a4b00;
+    border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;
+    display:flex;align-items:center;gap:9px;
+  }
+  .warning-inner .sign{
+    flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#f0c36b;color:#5a3600;
+    display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;
+  }
+
+  /* ---------- Каркас ---------- */
+  .app{
+    max-width:1240px;margin:0 auto;padding:18px;
+    display:grid;grid-template-columns:236px minmax(0,1fr);gap:18px;align-items:start;
+  }
+  .nav{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:10px;display:flex;flex-direction:column;gap:6px;
+    position:sticky;top:14px;
+  }
+  .nav-item{
+    appearance:none;border:1px solid transparent;background:transparent;color:var(--ink);
+    font:inherit;font-size:14px;text-align:left;padding:9px 12px;border-radius:10px;
+    cursor:pointer;transition:background .15s,border-color .15s,color .15s;
+  }
+  .nav-item:hover{background:var(--accent-soft)}
+  .nav-item.active{background:var(--accent);color:#fff;border-color:var(--accent-dark);font-weight:600}
+  .nav-item.active:hover{background:var(--accent-dark)}
+
+  .content{min-width:0}
+  .view.hidden{display:none !important}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;
+  }
+  .card + .card{margin-top:16px}
+
+  /* ---------- Тулбар ---------- */
+  .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .toolbar-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{
+    appearance:none;font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+    padding:9px 14px;border-radius:10px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);transition:background .15s,border-color .15s,color .15s,box-shadow .15s;
+  }
+  .btn:hover{background:#f5f8fd;border-color:#bccbe0}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .btn.primary{background:var(--accent);border-color:var(--accent-dark);color:#fff}
+  .btn.primary:hover{background:var(--accent-dark)}
+  .btn.danger{color:var(--danger);border-color:#f0c3bd;background:#fff}
+  .btn.danger:hover{background:var(--danger-soft);border-color:#e3a69d}
+  .toolbar-info{font-size:13px;color:var(--muted)}
+  .toolbar-info b{color:var(--ink);font-weight:600}
+
+  /* ---------- Статус ---------- */
+  .status{
+    margin-top:12px;padding:10px 14px;border-radius:10px;font-size:13.5px;
+    border:1px solid var(--line);background:#f7f9fd;color:var(--muted);
+    display:none;
+  }
+  .status.show{display:block}
+  .status.ok{background:var(--ok-soft);border-color:#b7e0c7;color:var(--ok)}
+  .status.error{background:var(--danger-soft);border-color:#f0c3bd;color:var(--danger);font-weight:600}
+  .status.muted{background:#f7f9fd;border-color:var(--line);color:var(--muted)}
+
+  /* ---------- Раскладка паспорта ---------- */
+  .passport-layout{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:16px;align-items:start;margin-top:16px}
+  .side{position:sticky;top:14px;display:flex;flex-direction:column;gap:16px}
+
+  /* ---------- Поля ---------- */
+  .form-section{margin-top:18px}
+  .form-section:first-of-type{margin-top:12px}
+  .form-section + .form-section{border-top:1px dashed var(--line);padding-top:14px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:10px}
+  .field{min-width:0}
+  .field.full{grid-column:1 / -1}
+  .field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:5px}
+  .field input,.field select,.field textarea{
+    width:100%;font:inherit;font-size:14.5px;color:var(--ink);
+    padding:9px 11px;border:1px solid #c8d4e6;border-radius:10px;background:#fdfefe;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+  .field textarea{resize:vertical;min-height:74px}
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.16);background:#fff;
+  }
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .error{
+    font-size:12.5px;color:var(--danger);font-weight:600;margin-top:4px;display:none;
+  }
+  .error.show{display:block}
+  .field.invalid input,.field.invalid select,.field.invalid textarea{
+    border-color:#df8f84;background:#fff7f6;
+  }
+  .field.invalid input:focus,.field.invalid select:focus,.field.invalid textarea:focus{
+    box-shadow:0 0 0 3px rgba(192,57,43,.15);
+  }
+
+  /* ---------- Сводная карточка ---------- */
+  .summary-card h2{margin-bottom:12px}
+  .metric{
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfcff;
+  }
+  .metric + .metric{margin-top:10px}
+  .metric-label{font-size:13px;color:var(--muted);font-weight:600}
+  .metric-value{font-size:26px;font-weight:800;color:var(--accent-dark);line-height:1.25;margin:2px 0 4px;letter-spacing:.01em}
+  .metric-formula{font-size:12px;color:var(--muted)}
+  .summary-card .muted{margin:12px 0 0}
+
+  .note-card h2{font-size:15px;margin-bottom:8px}
+  .note-card ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+  .note-card li{margin-bottom:5px}
+
+  /* ---------- Заглушка ---------- */
+  .placeholder{padding:28px}
+  .placeholder .badge{
+    display:inline-block;font-size:12px;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;color:#8a5a00;background:var(--warn-bg);
+    border:1px solid var(--warn-line);border-radius:999px;padding:4px 10px;margin-bottom:12px;
+  }
+  .placeholder p{font-size:15px;margin:10px 0 0}
+  .placeholder .muted{margin-top:10px;font-size:13px}
+
+  /* ---------- Подвал ---------- */
+  .footer{
+    max-width:1240px;margin:8px auto 0;padding:0 18px 30px;
+    color:var(--muted);font-size:12.5px;text-align:center;
+  }
+
+  /* ---------- Адаптация ---------- */
+  @media (max-width:1000px){
+    .passport-layout{grid-template-columns:1fr}
+    .side{position:static}
+  }
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr;padding:14px}
+    .nav{
+      position:static;flex-direction:row;overflow-x:auto;padding:8px;gap:8px;
+      -webkit-overflow-scrolling:touch;
+    }
+    .nav-item{white-space:nowrap;font-size:13.5px;padding:8px 12px}
+    .warning{padding:0 14px}
+  }
+  @media (max-width:700px){
+    .grid{grid-template-columns:1fr}
+    .topbar-inner{padding:14px}
+    .brand-text h1{font-size:18px}
+    .subtitle{font-size:12px}
+    .card{padding:14px}
+    .toolbar-actions{width:100%}
+    .btn{flex:1 1 auto;text-align:center}
+    .metric-value{font-size:23px}
+  }
+
+  /* ---------- Печать ---------- */
+  @media print{
+    body{background:#fff;font-size:11.5pt;color:#000}
+    .topbar{background:#fff;border-bottom:1px solid #999}
+    .nav,.toolbar,.status,.no-print,#importFile{display:none !important}
+    .app{display:block;max-width:none;padding:0;margin:0}
+    .passport-layout{display:block;margin-top:10px}
+    .side{position:static}
+    .card{box-shadow:none;border:1px solid #9aa8bd;margin:0 0 10px;page-break-inside:avoid}
+    .warning-inner{background:#fff;border:1px solid #000;color:#000}
+    .warning-inner .sign{background:#ddd;color:#000}
+    .field input,.field select,.field textarea{
+      border:1px solid #9aa8bd;background:#fff;box-shadow:none !important;
+    }
+    .hint{display:none}
+    .footer{color:#000}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo" aria-hidden="true">М</div>
+    <div class="brand-text">
+      <h1>МОСТПРОЕКТ</h1>
+      <p class="subtitle">Учебная система инженера-проектировщика мостовых переходов</p>
+    </div>
+  </div>
+</header>
+
+<div class="warning">
+  <div class="warning-inner">
+    <span class="sign" aria-hidden="true">!</span>
+    <span>Учебная модель. Не применять для реального проектирования</span>
+  </div>
+</div>
+
+<div class="app">
+
+  <nav class="nav" id="nav" aria-label="Разделы приложения">
+    <button type="button" class="nav-item active" data-view="passport">Паспорт проекта</button>
+    <button type="button" class="nav-item" data-view="hydrology">Гидрология</button>
+    <button type="button" class="nav-item" data-view="geology">Геология</button>
+    <button type="button" class="nav-item" data-view="alternatives">Варианты перехода</button>
+    <button type="button" class="nav-item" data-view="calculations">Учебные расчёты</button>
+    <button type="button" class="nav-item" data-view="comparison">Сравнение</button>
+    <button type="button" class="nav-item" data-view="economics">Экономика</button>
+    <button type="button" class="nav-item" data-view="assistant">ИИ-помощник</button>
+    <button type="button" class="nav-item" data-view="report">Отчёт</button>
+  </nav>
+
+  <main class="content">
+
+    <!-- ============ ПАСПОРТ ПРОЕКТА ============ -->
+    <section class="view" id="view-passport">
+
+      <div class="card toolbar no-print">
+        <div class="toolbar-actions">
+          <button type="button" class="btn primary" id="btnSave">Сохранить</button>
+          <button type="button" class="btn" id="btnExport">Экспорт JSON</button>
+          <button type="button" class="btn" id="btnImport">Импорт JSON</button>
+          <button type="button" class="btn" id="btnPrint">Печать паспорта</button>
+          <button type="button" class="btn" id="btnDemo">Демо-данные (вар. 06)</button>
+          <button type="button" class="btn danger" id="btnClear">Очистить проект</button>
+        </div>
+        <div class="toolbar-info">Последнее сохранение: <b id="lastSaved">—</b></div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+
+      <div class="passport-layout">
+
+        <div class="card form-card">
+          <h2>Паспорт проекта</h2>
+          <p class="muted small" style="margin:6px 0 0">
+            Заполните поля паспорта. Проверки в приложении — только защита от ошибок ввода, а не нормативная экспертиза.
+          </p>
+
+          <div class="form-section">
+            <h3>Общие сведения</h3>
+            <div class="grid">
+
+              <div class="field">
+                <label for="variant">Номер варианта</label>
+                <input id="variant" type="text" inputmode="numeric" autocomplete="off" placeholder="например, 6">
+                <div class="hint">Номер учебного варианта из банка заданий</div>
+                <div class="error" id="err-variant"></div>
+              </div>
+
+              <div class="field">
+                <label for="obstacleType">Тип водного препятствия</label>
+                <select id="obstacleType">
+                  <option value="">— выберите —</option>
+                  <option value="река">река</option>
+                  <option value="канал">канал</option>
+                  <option value="водохранилище">водохранилище</option>
+                  <option value="другое">другое</option>
+                </select>
+                <div class="hint">Учебная классификация препятствия</div>
+                <div class="error" id="err-obstacleType"></div>
+              </div>
+
+              <div class="field full">
+                <label for="projectName">Название проекта</label>
+                <input id="projectName" type="text" autocomplete="off" placeholder="например, Мостовой переход через Водоток-06">
+                <div class="hint">Условное название учебного проекта</div>
+                <div class="error" id="err-projectName"></div>
+              </div>
+
+              <div class="field">
+                <label for="watercourse">Название условного водотока</label>
+                <input id="watercourse" type="text" autocomplete="off" placeholder="например, Водоток-06">
+                <div class="hint">Из банка вариантов, без реальных топонимов</div>
+                <div class="error" id="err-watercourse"></div>
+              </div>
+
+              <div class="field">
+                <label for="site">Название учебного створа</label>
+                <input id="site" type="text" autocomplete="off" placeholder="например, Учебный створ 06">
+                <div class="hint">Условное обозначение створа</div>
+                <div class="error" id="err-site"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Водоток и гидрологические характеристики</h3>
+            <div class="grid">
+
+              <div class="field">
+                <label for="totalWidth">Общая ширина водной преграды, м</label>
+                <input id="totalWidth" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 53,0">
+                <div class="hint">Полная ширина водотока в створе; допускается запятая</div>
+                <div class="error" id="err-totalWidth"></div>
+              </div>
+
+              <div class="field">
+                <label for="activeWidth">Ширина активного русла, м</label>
+                <input id="activeWidth" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 29,7">
+                <div class="hint">Должна быть не больше общей ширины</div>
+                <div class="error" id="err-activeWidth"></div>
+              </div>
+
+              <div class="field">
+                <label for="avgDepth">Средняя глубина, м</label>
+                <input id="avgDepth" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 2,0">
+                <div class="hint">Средняя глубина в учебном створе</div>
+                <div class="error" id="err-avgDepth"></div>
+              </div>
+
+              <div class="field">
+                <label for="avgVelocity">Средняя скорость течения, м/с</label>
+                <input id="avgVelocity" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 1,25">
+                <div class="hint">Может быть равна нулю, но не отрицательна</div>
+                <div class="error" id="err-avgVelocity"></div>
+              </div>
+
+              <div class="field">
+                <label for="slope">Продольный уклон водотока, ‰</label>
+                <input id="slope" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 0,78">
+                <div class="hint">В промилле, положительное значение</div>
+                <div class="error" id="err-slope"></div>
+              </div>
+
+              <div class="field">
+                <label for="lowLevel">Отметка низкого уровня воды, м</label>
+                <input id="lowLevel" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 101,20">
+                <div class="hint">В условной системе отметок</div>
+                <div class="error" id="err-lowLevel"></div>
+              </div>
+
+              <div class="field">
+                <label for="highLevel">Отметка высокого уровня воды, м</label>
+                <input id="highLevel" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 103,05">
+                <div class="hint">Должна быть выше низкого уровня</div>
+                <div class="error" id="err-highLevel"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Берега и грунтовые сведения</h3>
+            <div class="grid">
+
+              <div class="field">
+                <label for="leftBank">Отметка левого берега, м</label>
+                <input id="leftBank" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 105,55">
+                <div class="hint">Числовое значение в условной системе отметок</div>
+                <div class="error" id="err-leftBank"></div>
+              </div>
+
+              <div class="field">
+                <label for="rightBank">Отметка правого берега, м</label>
+                <input id="rightBank" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 103,95">
+                <div class="hint">Числовое значение в условной системе отметок</div>
+                <div class="error" id="err-rightBank"></div>
+              </div>
+
+              <div class="field">
+                <label for="soilType">Тип верхнего слоя грунта</label>
+                <select id="soilType">
+                  <option value="">— выберите —</option>
+                  <option value="песок мелкий">песок мелкий</option>
+                  <option value="супесь">супесь</option>
+                  <option value="суглинок">суглинок</option>
+                  <option value="песок средней крупности">песок средней крупности</option>
+                  <option value="галечный грунт">галечный грунт</option>
+                  <option value="глина">глина</option>
+                </select>
+                <div class="hint">Предварительные учебные сведения</div>
+                <div class="error" id="err-soilType"></div>
+              </div>
+
+              <div class="field">
+                <label for="soilThickness">Мощность верхнего слоя грунта, м</label>
+                <input id="soilThickness" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 3,8">
+                <div class="hint">Положительное значение</div>
+                <div class="error" id="err-soilThickness"></div>
+              </div>
+
+              <div class="field">
+                <label for="groundwaterDepth">Глубина подземных вод, м</label>
+                <input id="groundwaterDepth" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 1,6">
+                <div class="hint">Положительное значение</div>
+                <div class="error" id="err-groundwaterDepth"></div>
+              </div>
+
+              <div class="field full">
+                <label for="note">Примечание</label>
+                <textarea id="note" placeholder="Краткие учебные замечания по паспорту"></textarea>
+                <div class="hint">Необязательное поле; персональные данные и реальные адреса не вносить</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="card summary-card">
+            <h2>Сводные показатели</h2>
+
+            <div class="metric">
+              <div class="metric-label">Разность общей и русловой ширины</div>
+              <div class="metric-value" id="metricDiff">—</div>
+              <div class="metric-formula">Формула: B − b, где B — общая ширина, b — ширина активного русла</div>
+            </div>
+
+            <div class="metric">
+              <div class="metric-label">Доля активного русла в общей ширине</div>
+              <div class="metric-value" id="metricShare">—</div>
+              <div class="metric-formula">Формула: (b / B) × 100 %</div>
+            </div>
+
+            <p class="muted small">
+              Показатели описательные, вывод округляется до 1 знака. Пролёты, фундаменты, несущая способность
+              и безопасность в этом модуле не рассчитываются.
+            </p>
+          </div>
+
+          <div class="card note-card no-print">
+            <h2>Как работать</h2>
+            <ul>
+              <li>Числа можно вводить с запятой или с точкой — приложение нормализует значение.</li>
+              <li>Пока есть ошибки ввода, паспорт не сохраняется.</li>
+              <li>Данные хранятся в localStorage браузера под ключом <b>mostproekt_project_v1</b>.</li>
+              <li>Локальный файл и GitHub Pages имеют разные хранилища: переносите проект через «Экспорт JSON» → «Импорт JSON».</li>
+            </ul>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ============ ЗАГЛУШКА ДЛЯ БУДУЩИХ МОДУЛЕЙ ============ -->
+    <section class="view hidden" id="view-other">
+      <div class="card placeholder">
+        <div class="badge">Раздел не реализован</div>
+        <h2 id="otherTitle">Гидрология</h2>
+        <p>Модуль будет реализован в следующих практических работах.</p>
+        <p class="muted" id="otherKey"></p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="footer">
+  Учебные синтетические данные. Результаты не являются проектной документацией.
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     Константы и вспомогательные функции
+     ============================================================ */
+
+  var STORAGE_KEY = 'mostproekt_project_v1';
+  var SCHEMA_VERSION = '1.0';
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function isObj(v) {
+    return v !== null && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  /* Разбор числа: принимает запятую и точку.
+     Возвращает число, null (пусто) или NaN (некорректный формат). */
+  function parseNum(raw) {
+    if (raw === null || raw === undefined) { return null; }
+    var s = String(raw).trim();
+    if (s === '') { return null; }
+    s = s.replace(/[\s\u00a0]/g, '').replace(',', '.');
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) { return NaN; }
+    var n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+
+  function fmt1(x) {
+    var r = Math.round(x * 10) / 10;
+    return r.toFixed(1).replace('.', ',');
+  }
+
+  function numToInput(n) {
+    if (n === null || n === undefined) { return ''; }
+    if (typeof n === 'number') {
+      return isFinite(n) ? String(n).replace('.', ',') : '';
+    }
+    return String(n);
+  }
+
+  /* Описание числовых полей и их ограничений */
+  var NUMERIC = {
+    variant:          { positive: true,  integer: true },
+    totalWidth:       { positive: true },
+    activeWidth:      { positive: true },
+    avgDepth:         { positive: true },
+    avgVelocity:      { nonNegative: true },
+    slope:            { positive: true },
+    lowLevel:         { any: true },
+    highLevel:        { any: true },
+    leftBank:         { any: true },
+    rightBank:        { any: true },
+    soilThickness:    { positive: true },
+    groundwaterDepth: { positive: true }
+  };
+
+  var TEXT_FIELDS = ['projectName', 'watercourse', 'site', 'obstacleType', 'soilType'];
+  var ALL_FIELDS = Object.keys(NUMERIC).concat(TEXT_FIELDS);
+
+  var MODULE_KEYS = {
+    hydrology: 'hydrology',
+    geology: 'geology',
+    alternatives: 'alternatives',
+    calculations: 'calculations',
+    comparison: 'analysis',
+    economics: 'economics',
+    assistant: '',
+    report: 'report'
+  };
+
+  /* Демонстрационные данные варианта 06 (синтетические, из учебного банка) */
+  var DEMO_DATA = {
+    project: {
+      name: 'Мостовой переход через Водоток-06',
+      variant: 6
+    },
+    passport: {
+      watercourse: 'Водоток-06',
+      site: 'Учебный створ 06',
+      obstacleType: 'река',
+      totalWidth: 53.0,
+      activeWidth: 29.7,
+      avgDepth: 2.0,
+      avgVelocity: 1.25,
+      slope: 0.78,
+      lowLevel: 101.20,
+      highLevel: 103.05,
+      leftBank: 105.55,
+      rightBank: 103.95,
+      soilType: 'глина',
+      soilThickness: 3.8,
+      groundwaterDepth: 1.6,
+      note: 'Учебные синтетические данные варианта 06.'
+    }
+  };
+
+  /* ============================================================
+     Единый объект данных проекта
+     ============================================================ */
+
+  function emptyState() {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      project: { name: '', variant: null, savedAt: null },
+      passport: {},
+      hydrology: {},
+      geology: {},
+      alternatives: [],
+      calculations: {},
+      economics: {},
+      analysis: {},
+      report: {}
+    };
+  }
+
+  var state = emptyState();
+
+  function normalizeState(obj) {
+    return {
+      schemaVersion: obj.schemaVersion || SCHEMA_VERSION,
+      project: isObj(obj.project) ? obj.project : {},
+      passport: isObj(obj.passport) ? obj.passport : {},
+      hydrology: isObj(obj.hydrology) ? obj.hydrology : {},
+      geology: isObj(obj.geology) ? obj.geology : {},
+      alternatives: Array.isArray(obj.alternatives) ? obj.alternatives : [],
+      calculations: isObj(obj.calculations) ? obj.calculations : {},
+      economics: isObj(obj.economics) ? obj.economics : {},
+      analysis: isObj(obj.analysis) ? obj.analysis : {},
+      report: isObj(obj.report) ? obj.report : {}
+    };
+  }
+
+  /* ============================================================
+     Валидация
+     ============================================================ */
+
+  function validateAll() {
+    var errors = {};
+    var values = {};
+
+    var text = {
+      projectName: el('projectName').value.trim(),
+      watercourse: el('watercourse').value.trim(),
+      site: el('site').value.trim(),
+      obstacleType: el('obstacleType').value,
+      soilType: el('soilType').value,
+      note: el('note').value.trim()
+    };
+
+    if (!text.projectName) { errors.projectName = 'Укажите название проекта'; }
+    if (!text.watercourse) { errors.watercourse = 'Укажите название условного водотока'; }
+    if (!text.site) { errors.site = 'Укажите название учебного створа'; }
+    if (!text.obstacleType) { errors.obstacleType = 'Выберите тип водного препятствия'; }
+    if (!text.soilType) { errors.soilType = 'Выберите тип верхнего слоя грунта'; }
+
+    Object.keys(NUMERIC).forEach(function (id) {
+      var cfg = NUMERIC[id];
+      var v = parseNum(el(id).value);
+
+      if (v === null) {
+        errors[id] = 'Заполните поле';
+        return;
+      }
+      if (isNaN(v)) {
+        errors[id] = 'Введите число (допускается запятая)';
+        return;
+      }
+      if (cfg.integer && !Number.isInteger(v)) {
+        errors[id] = 'Нужно целое число';
+        return;
+      }
+      if (cfg.positive && !(v > 0)) {
+        errors[id] = 'Значение должно быть больше 0';
+        return;
+      }
+      if (cfg.nonNegative && v < 0) {
+        errors[id] = 'Значение не может быть отрицательным';
+        return;
+      }
+      values[id] = v;
+    });
+
+    if (values.activeWidth !== undefined && values.totalWidth !== undefined &&
+        values.activeWidth > values.totalWidth) {
+      errors.activeWidth = 'Ширина активного русла не может быть больше общей ширины';
+    }
+
+    if (values.highLevel !== undefined && values.lowLevel !== undefined &&
+        !(values.highLevel > values.lowLevel)) {
+      errors.highLevel = 'Высокий уровень воды должен быть выше низкого';
+    }
+
+    return { errors: errors, values: values, text: text };
+  }
+
+  function renderErrors(errors) {
+    ALL_FIELDS.forEach(function (id) {
+      var box = el('err-' + id);
+      var input = el(id);
+      var field = input ? input.closest('.field') : null;
+
+      if (errors[id]) {
+        if (box) { box.textContent = errors[id]; box.classList.add('show'); }
+        if (field) { field.classList.add('invalid'); }
+      } else {
+        if (box) { box.textContent = ''; box.classList.remove('show'); }
+        if (field) { field.classList.remove('invalid'); }
+      }
+    });
+  }
+
+  /* ============================================================
+     Сводные показатели
+     ============================================================ */
+
+  function updateSummary(values) {
+    var diffEl = el('metricDiff');
+    var shareEl = el('metricShare');
+
+    var B = values.totalWidth;
+    var b = values.activeWidth;
+
+    if (typeof B === 'number' && typeof b === 'number' && B > 0 && b >= 0 && b <= B) {
+      diffEl.textContent = fmt1(B - b) + ' м';
+      shareEl.textContent = fmt1((b / B) * 100) + ' %';
+    } else {
+      diffEl.textContent = '—';
+      shareEl.textContent = '—';
+    }
+  }
+
+  /* ============================================================
+     Статус и время сохранения
+     ============================================================ */
+
+  function setStatus(message, kind) {
+    var node = el('status');
+    node.textContent = message;
+    node.className = 'status show ' + (kind || 'muted');
+  }
+
+  function clearStatus() {
+    var node = el('status');
+    node.textContent = '';
+    node.className = 'status';
+  }
+
+  function showSavedAt(iso) {
+    var node = el('lastSaved');
+    if (!iso) {
+      node.textContent = 'ещё не сохранялся';
+      return;
+    }
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) {
+      node.textContent = '—';
+      return;
+    }
+    node.textContent = d.toLocaleString('ru-RU', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  /* ============================================================
+     Сборка объекта данных и запись в localStorage
+     ============================================================ */
+
+  function buildData(res) {
+    var data = emptyState();
+
+    data.schemaVersion = SCHEMA_VERSION;
+
+    data.project = {
+      name: res.text.projectName,
+      variant: res.values.variant,
+      savedAt: new Date().toISOString()
+    };
+
+    data.passport = {
+      watercourse: res.text.watercourse,
+      site: res.text.site,
+      obstacleType: res.text.obstacleType,
+      totalWidth: res.values.totalWidth,
+      activeWidth: res.values.activeWidth,
+      avgDepth: res.values.avgDepth,
+      avgVelocity: res.values.avgVelocity,
+      slope: res.values.slope,
+      lowLevel: res.values.lowLevel,
+      highLevel: res.values.highLevel,
+      leftBank: res.values.leftBank,
+      rightBank: res.values.rightBank,
+      soilType: res.text.soilType,
+      soilThickness: res.values.soilThickness,
+      groundwaterDepth: res.values.groundwaterDepth,
+      note: res.text.note
+    };
+
+    /* Сохраняем содержимое будущих разделов, если оно было получено импортом */
+    data.hydrology = isObj(state.hydrology) ? state.hydrology : {};
+    data.geology = isObj(state.geology) ? state.geology : {};
+    data.alternatives = Array.isArray(state.alternatives) ? state.alternatives : [];
+    data.calculations = isObj(state.calculations) ? state.calculations : {};
+    data.economics = isObj(state.economics) ? state.economics : {};
+    data.analysis = isObj(state.analysis) ? state.analysis : {};
+    data.report = isObj(state.report) ? state.report : {};
+
+    return data;
+  }
+
+  function persist(res, silent) {
+    var data = buildData(res);
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      setStatus('Не удалось сохранить данные в браузере: ' + e.message, 'error');
+      return false;
+    }
+
+    state = data;
+    showSavedAt(data.project.savedAt);
+
+    if (silent) {
+      setStatus('Автосохранение выполнено: ' + new Date().toLocaleTimeString('ru-RU'), 'muted');
+    } else {
+      setStatus('Паспорт сохранён в браузере. Время сохранения обновлено.', 'ok');
+    }
+    return true;
+  }
+
+  /* ============================================================
+     Заполнение и чтение формы
+     ============================================================ */
+
+  function setVal(id, value) {
+    var node = el(id);
+    if (!node) { return; }
+    if (value === null || value === undefined) {
+      node.value = '';
+      return;
+    }
+    if (typeof value === 'number') {
+      node.value = numToInput(value);
+      return;
+    }
+    node.value = String(value);
+  }
+
+  function applyData(obj) {
+    var p = isObj(obj.project) ? obj.project : {};
+    var pp = isObj(obj.passport) ? obj.passport : {};
+
+    setVal('projectName', p.name);
+    setVal('variant', p.variant);
+
+    setVal('watercourse', pp.watercourse);
+    setVal('site', pp.site);
+    setVal('obstacleType', pp.obstacleType);
+    setVal('totalWidth', pp.totalWidth);
+    setVal('activeWidth', pp.activeWidth);
+    setVal('avgDepth', pp.avgDepth);
+    setVal('avgVelocity', pp.avgVelocity);
+    setVal('slope', pp.slope);
+    setVal('lowLevel', pp.lowLevel);
+    setVal('highLevel', pp.highLevel);
+    setVal('leftBank', pp.leftBank);
+    setVal('rightBank', pp.rightBank);
+    setVal('soilType', pp.soilType);
+    setVal('soilThickness', pp.soilThickness);
+    setVal('groundwaterDepth', pp.groundwaterDepth);
+    setVal('note', pp.note);
+  }
+
+  function snapshotForm() {
+    var snap = {};
+    ALL_FIELDS.concat(['note']).forEach(function (id) {
+      var node = el(id);
+      if (node) { snap[id] = node.value; }
+    });
+    return snap;
+  }
+
+  function restoreForm(snap) {
+    Object.keys(snap).forEach(function (id) {
+      var node = el(id);
+      if (node) { node.value = snap[id]; }
+    });
+  }
+
+  function resetForm() {
+    ALL_FIELDS.concat(['note']).forEach(function (id) {
+      var node = el(id);
+      if (!node) { return; }
+      if (node.tagName === 'SELECT') {
+        node.value = '';
+      } else {
+        node.value = '';
+      }
+    });
+  }
+
+  /* ============================================================
+     Обработчики ввода
+     ============================================================ */
+
+  var autoTimer = null;
+
+  function handleInput() {
+    var res = validateAll();
+    renderErrors(res.errors);
+    updateSummary(res.values);
+
+    if (Object.keys(res.errors).length === 0) {
+      clearTimeout(autoTimer);
+      autoTimer = setTimeout(function () {
+        /* повторная проверка на момент срабатывания таймера */
+        var again = validateAll();
+        if (Object.keys(again.errors).length === 0) {
+          persist(again, true);
+        }
+      }, 700);
+    } else {
+      clearTimeout(autoTimer);
+    }
+  }
+
+  /* ============================================================
+     Кнопки
+     ============================================================ */
+
+  function onSave() {
+    var res = validateAll();
+    renderErrors(res.errors);
+    updateSummary(res.values);
+
+    if (Object.keys(res.errors).length > 0) {
+      setStatus('Паспорт не сохранён: исправьте ошибки в полях, отмеченных красным.', 'error');
+      return;
+    }
+    persist(res, false);
+  }
+
+  function onExport() {
+    var res = validateAll();
+    renderErrors(res.errors);
+    updateSummary(res.values);
+
+    if (Object.keys(res.errors).length > 0) {
+      setStatus('Экспорт невозможен: в паспорте есть ошибки ввода. Исправьте их и повторите.', 'error');
+      return;
+    }
+
+    var data = buildData(res);
+    var json = JSON.stringify(data, null, 2);
+    var blob = new Blob([json], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'mostproekt_variant_' + String(res.values.variant) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    setStatus('JSON-файл экспортирован. Его можно импортировать в опубликованную версию приложения.', 'ok');
+  }
+
+  function onImportClick() {
+    el('importFile').click();
+  }
+
+  function handleImportText(text) {
+    var obj;
+
+    try {
+      obj = JSON.parse(text);
+    } catch (e) {
+      setStatus('Ошибка импорта: файл не является корректным JSON. Текущий проект не изменён.', 'error');
+      return;
+    }
+
+    if (!isObj(obj)) {
+      setStatus('Ошибка импорта: ожидается JSON-объект. Текущий проект не изменён.', 'error');
+      return;
+    }
+
+    if (!('schemaVersion' in obj) || !isObj(obj.project) || !isObj(obj.passport)) {
+      setStatus('Ошибка импорта: в файле нет обязательных разделов schemaVersion / project / passport. Текущий проект не изменён.', 'error');
+      return;
+    }
+
+    var requiredPassport = [
+      'watercourse', 'site', 'obstacleType', 'totalWidth', 'activeWidth',
+      'avgDepth', 'avgVelocity', 'slope', 'lowLevel', 'highLevel',
+      'leftBank', 'rightBank', 'soilType', 'soilThickness', 'groundwaterDepth'
+    ];
+    var missing = requiredPassport.filter(function (k) {
+      return !(k in obj.passport);
+    });
+
+    if (missing.length > 0) {
+      setStatus('Ошибка импорта: в паспорте отсутствуют поля: ' + missing.join(', ') + '. Текущий проект не изменён.', 'error');
+      return;
+    }
+
+    if (!('variant' in obj.project) || !('name' in obj.project)) {
+      setStatus('Ошибка импорта: раздел project не содержит обязательных полей name и variant. Текущий проект не изменён.', 'error');
+      return;
+    }
+
+    var backup = snapshotForm();
+
+    applyData(obj);
+
+    var res = validateAll();
+
+    if (Object.keys(res.errors).length > 0) {
+      restoreForm(backup);
+      var restored = validateAll();
+      renderErrors(restored.errors);
+      updateSummary(restored.values);
+      setStatus('Ошибка импорта: данные не прошли проверки ввода (' +
+        Object.keys(res.errors).length + ' пол.). Текущий проект не изменён.', 'error');
+      return;
+    }
+
+    state = normalizeState(obj);
+    renderErrors({});
+    updateSummary(res.values);
+    persist(res, false);
+    setStatus('Импорт выполнен успешно. Все данные паспорта восстановлены и сохранены в браузере.', 'ok');
+  }
+
+  function onImportFileChange(ev) {
+    var input = ev.target;
+    var file = input.files && input.files[0];
+    if (!file) { return; }
+
+    var reader = new FileReader();
+
+    reader.onload = function () {
+      try {
+        handleImportText(String(reader.result));
+      } catch (e) {
+        setStatus('Ошибка импорта: не удалось обработать файл. Текущий проект не изменён.', 'error');
+      } finally {
+        input.value = '';
+      }
+    };
+
+    reader.onerror = function () {
+      setStatus('Не удалось прочитать файл. Текущий проект не изменён.', 'error');
+      input.value = '';
+    };
+
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function onClear() {
+    var ok = window.confirm(
+      'Очистить проект?\n\nБудут удалены все введённые данные и сохранённая копия в localStorage браузера. Действие необратимо.'
+    );
+    if (!ok) { return; }
+
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      /* игнорируем: хранилище может быть недоступно */
+    }
+
+    state = emptyState();
+    resetForm();
+    clearTimeout(autoTimer);
+    renderErrors({});
+    updateSummary({});
+    showSavedAt(null);
+    setStatus('Проект очищен. Можно ввести новый паспорт.', 'muted');
+  }
+
+  function onDemo() {
+    applyData(DEMO_DATA);
+    var res = validateAll();
+    renderErrors(res.errors);
+    updateSummary(res.values);
+    setStatus('Вставлены учебные демонстрационные данные варианта 06. Нажмите «Сохранить», чтобы записать их в браузер.', 'muted');
+  }
+
+  /* ============================================================
+     Навигация
+     ============================================================ */
+
+  function initNav() {
+    var buttons = document.querySelectorAll('.nav-item');
+
+    Array.prototype.forEach.call(buttons, function (btn) {
+      btn.addEventListener('click', function () {
+        Array.prototype.forEach.call(buttons, function (b) {
+          b.classList.remove('active');
+        });
+        btn.classList.add('active');
+
+        var view = btn.getAttribute('data-view');
+        var passportView = el('view-passport');
+        var otherView = el('view-other');
+
+        if (view === 'passport') {
+          passportView.classList.remove('hidden');
+          otherView.classList.add('hidden');
+        } else {
+          passportView.classList.add('hidden');
+          otherView.classList.remove('hidden');
+          el('otherTitle').textContent = btn.textContent.trim();
+
+          var key = MODULE_KEYS[view];
+          el('otherKey').textContent = key
+            ? 'В структуре данных уже зарезервирован раздел «' + key + '». Наполнение появится в следующих практических работах.'
+            : 'Раздел появится в следующих практических работах.';
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  /* ============================================================
+     Инициализация
+     ============================================================ */
+
+  function init() {
+    initNav();
+
+    /* Слушатели полей */
+    ALL_FIELDS.concat(['note']).forEach(function (id) {
+      var node = el(id);
+      if (!node) { return; }
+      node.addEventListener('input', handleInput);
+      node.addEventListener('change', handleInput);
+    });
+
+    /* Кнопки */
+    el('btnSave').addEventListener('click', onSave);
+    el('btnExport').addEventListener('click', onExport);
+    el('btnImport').addEventListener('click', onImportClick);
+    el('importFile').addEventListener('change', onImportFileChange);
+    el('btnPrint').addEventListener('click', function () { window.print(); });
+    el('btnClear').addEventListener('click', onClear);
+    el('btnDemo').addEventListener('click', onDemo);
+
+    /* Восстановление данных */
+    var restored = false;
+
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (isObj(obj) && isObj(obj.project) && isObj(obj.passport)) {
+          state = normalizeState(obj);
+          applyData(state);
+          showSavedAt(state.project.savedAt);
+          restored = true;
+        }
+      }
+    } catch (e) {
+      restored = false;
+    }
+
+    if (!restored) {
+      state = emptyState();
+      applyData(DEMO_DATA);
+      showSavedAt(null);
+    }
+
+    var res = validateAll();
+    renderErrors(res.errors);
+    updateSummary(res.values);
+
+    if (restored) {
+      setStatus('Данные проекта восстановлены из localStorage браузера.', 'ok');
+    } else {
+      setStatus('Загружены учебные демонстрационные данные варианта 06. Их можно изменить и сохранить.', 'muted');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
